@@ -51,17 +51,47 @@ MAIN_DESCRIPTION = (
     "Гомеле, Бресте и других городах. Telegram-канал «Работа без опыта в Беларуси»."
 )
 
-ARROW_SVG = (
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+CHEVRON_SVG = (
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" '
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    '<path d="M7 17 17 7M8 7h9v9"/></svg>'
+    '<path d="m6 3 5 5-5 5"/></svg>'
+)
+CHECK_SVG = (
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="m4 10.5 4 4 8-9"/></svg>'
+)
+ICON_FEED = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M9 6h11M9 12h11M9 18h7"/>'
+    '<circle cx="4.5" cy="6" r="1.1" fill="currentColor" stroke="none"/>'
+    '<circle cx="4.5" cy="12" r="1.1" fill="currentColor" stroke="none"/>'
+    '<circle cx="4.5" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg>'
+)
+ICON_DOC = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M7 3.5h6.5L19 9v11.5H7z"/><path d="M13.5 3.5V9H19"/>'
+    '<path d="M10 13h6M10 16.5h4"/></svg>'
+)
+ICON_PIN = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/>'
+    '<circle cx="12" cy="10" r="2.4"/></svg>'
+)
+ICON_SEND = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="m21 3-9.5 18-2.4-7.1L2 11.5 21 3Z"/><path d="M21 3 9.1 13.9"/></svg>'
 )
 LOGO_MARK = (
-    '<svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">'
-    '<rect width="64" height="64" rx="16" fill="#17160f"/>'
-    '<path d="M32 9c1.6 12.4 10.6 21.4 23 23-12.4 1.6-21.4 10.6-23 23'
-    '-1.6-12.4-10.6-21.4-23-23 12.4-1.6 21.4-10.6 23-23Z" fill="#ff5a1f"/>'
-    '<circle cx="47.5" cy="16.5" r="5" fill="#d8f25a"/></svg>'
+    '<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">'
+    '<rect width="40" height="40" rx="11" fill="#146b4f"/>'
+    '<path d="M11.5 14.5h17M11.5 20h11M11.5 25.5h14" stroke="#f7f8f4" '
+    'stroke-width="2.4" stroke-linecap="round"/>'
+    '<circle cx="28.5" cy="25.5" r="2.2" fill="#b9d8c7"/></svg>'
 )
 
 
@@ -606,17 +636,18 @@ def job_matches_city(job: dict, city: City) -> bool:
     if place_key and (place_key == city.key or place_key.startswith(city.key + " ")):
         return True
     return False
-
-
 # --------------------------------------------------------------------------
 # HTML-блоки
 # --------------------------------------------------------------------------
 
 
 def render_job_card(job: dict) -> str:
-    tags = ['<span class="tag tag-city">#вакансия</span>']
     if job["city_tag"]:
-        tags.append(f'<span class="tag">{esc(job["city_tag"])}</span>')
+        city = job["city_tag"]
+    elif job["city_label"] and job["city_label"] != "Беларусь":
+        city = f"#{job['city_label']}"
+    else:
+        city = "Беларусь"
 
     meta_rows = []
     if job["salary"]:
@@ -633,15 +664,13 @@ def render_job_card(job: dict) -> str:
 
     foot_links = []
     if job["vacancy_url"]:
-        source_label = f" · {job['source']}" if job["source"] else ""
         foot_links.append(
             f'<a class="job-open-link" href="{esc(safe_url(job["vacancy_url"]))}" '
-            f'target="_blank" rel="noopener nofollow">Открыть вакансию{esc(source_label)} '
-            f"{ARROW_SVG}</a>"
+            f'target="_blank" rel="noopener nofollow">Открыть вакансию</a>'
         )
     foot_links.append(
         f'<a class="job-post-link" href="{esc(job["post_url"])}" '
-        f'target="_blank" rel="noopener">Пост в канале {ARROW_SVG}</a>'
+        f'target="_blank" rel="noopener">Пост в канале</a>'
     )
 
     company = (
@@ -652,12 +681,10 @@ def render_job_card(job: dict) -> str:
         if job["date_label"]
         else ""
     )
-    meta = (
-        f'<dl class="job-meta">{"".join(meta_rows)}</dl>' if meta_rows else ""
-    )
+    meta = f'<dl class="job-meta">{"".join(meta_rows)}</dl>' if meta_rows else ""
     return (
         '<article class="job-card">'
-        f'<div class="job-top">{"".join(tags)}{date}</div>'
+        f'<div class="job-top"><span class="job-city">{esc(city)}</span>{date}</div>'
         f'<h3 class="job-title">{esc(job["title"])}</h3>'
         f"{company}{meta}"
         f'<div class="job-foot">{"".join(foot_links)}</div>'
@@ -668,12 +695,12 @@ def render_job_card(job: dict) -> str:
 def render_more_card(tag: str, title: str, text: str, url: str, link_label: str) -> str:
     return (
         '<article class="job-card job-more-card">'
-        f'<div class="job-top"><span class="tag tag-city">{esc(tag)}</span>'
+        f'<div class="job-top"><span class="job-city">{esc(tag)}</span>'
         '<span class="job-date">Telegram</span></div>'
         f'<h3 class="job-title">{esc(title)}</h3>'
         f'<p class="job-more-text">{esc(text)}</p>'
         '<div class="job-foot">'
-        f'<a href="{esc(url)}" target="_blank" rel="noopener">{esc(link_label)} {ARROW_SVG}</a>'
+        f'<a href="{esc(url)}" target="_blank" rel="noopener">{esc(link_label)}</a>'
         "</div></article>"
     )
 
@@ -682,7 +709,7 @@ def render_jobs_grid(jobs: list[dict], filler: str = "") -> str:
     if not jobs and not filler:
         return ""
     cards = "".join(render_job_card(job) for job in jobs) + filler
-    return f'<div class="jobs-grid">{cards}</div>'
+    return f'<div class="main-grid">{cards}</div>'
 
 
 def render_jobs_empty(city: City | None = None) -> str:
@@ -693,7 +720,7 @@ def render_jobs_empty(city: City | None = None) -> str:
         )
         button = (
             f'<a class="btn btn-primary" href="{esc(city.search_url)}" target="_blank" '
-            f'rel="noopener">Смотреть {esc(city.search_tag)} в Telegram {ARROW_SVG}</a>'
+            f'rel="noopener">Смотреть {esc(city.search_tag)} в Telegram</a>'
         )
         title = "Свежих постов по городу в витрине пока нет"
     else:
@@ -703,7 +730,7 @@ def render_jobs_empty(city: City | None = None) -> str:
         )
         button = (
             f'<a class="btn btn-primary" href="{CHANNEL_URL}" target="_blank" '
-            f'rel="noopener">Открыть канал {ARROW_SVG}</a>'
+            f'rel="noopener">Открыть канал</a>'
         )
         title = "Витрина временно недоступна"
     return (
@@ -712,98 +739,68 @@ def render_jobs_empty(city: City | None = None) -> str:
     )
 
 
-def render_hero_flyer(jobs: list[dict]) -> str:
-    main_job = jobs[0] if jobs else None
-    back_job = jobs[1] if len(jobs) > 1 else None
-    if main_job:
-        tags = '<span class="tag tag-city">#вакансия</span>'
-        if main_job["city_tag"]:
-            tags += f'<span class="tag">{esc(main_job["city_tag"])}</span>'
-        title = esc(main_job["title"])
-        meta = []
-        if main_job["salary"]:
-            meta.append(
-                '<li><span class="m-label">Зарплата</span>'
-                f'<span class="m-salary">{esc(main_job["salary"])}</span></li>'
+def render_hero_digest(jobs: list[dict]) -> str:
+    rows: list[str] = []
+    top = jobs[:3]
+    if top:
+        for job in top:
+            if job["city_tag"]:
+                city = job["city_tag"]
+            elif job["city_label"] and job["city_label"] != "Беларусь":
+                city = f"#{job['city_label']}"
+            else:
+                city = "Беларусь"
+            meta_spans = []
+            if job["salary"]:
+                meta_spans.append(
+                    f'<span class="digest-salary">{esc(job["salary"])}</span>'
+                )
+            if job["employment"]:
+                meta_spans.append(f"<span>{esc(job['employment'])}</span>")
+            rows.append(
+                f'<a class="digest-row" href="{esc(job["post_url"])}" '
+                'target="_blank" rel="noopener">'
+                '<span class="digest-row-top">'
+                f'<span class="digest-city">{esc(city)}</span>'
+                f'<span class="digest-date">{esc(job["date_label"])}</span>'
+                "</span>"
+                f'<span class="digest-row-title">{esc(job["title"])}</span>'
+                f'<span class="digest-meta">{"".join(meta_spans)}</span>'
+                "</a>"
             )
-        if main_job["employment"]:
-            meta.append(
-                f'<li><span class="m-label">График</span>'
-                f'<span>{esc(main_job["employment"])}</span></li>'
-            )
-        if main_job["place"]:
-            meta.append(
-                f'<li><span class="m-label">Город</span>'
-                f'<span>{esc(main_job["place"])}</span></li>'
-            )
-        company = (
-            f'<p class="flyer-company">{esc(main_job["company"])}</p>'
-            if main_job["company"]
-            else ""
-        )
-        main_html = (
-            '<div class="flyer flyer-main">'
-            f'<div class="flyer-top">{tags}</div>'
-            f'<p class="flyer-title">{title}</p>{company}'
-            f'<ul class="flyer-meta">{"".join(meta)}</ul>'
-            '<div class="flyer-foot"><span>Свежая вакансия</span>'
-            f'<a href="{esc(main_job["post_url"])}" target="_blank" '
-            f'rel="noopener">@{CHANNEL} {ARROW_SVG}</a></div>'
-            "</div>"
-        )
+        date_label = top[0]["date_label"] or "сегодня"
     else:
-        main_html = (
-            '<div class="flyer flyer-main">'
-            '<div class="flyer-top"><span class="tag tag-city">#вакансия</span>'
-            '<span class="tag">#Беларусь</span></div>'
-            '<p class="flyer-title">Свежие вакансии без опыта — каждый день</p>'
-            '<ul class="flyer-meta">'
-            '<li><span class="m-label">Опыт</span><span>не требуется</span></li>'
-            '<li><span class="m-label">Диплом</span><span>не нужен</span></li>'
-            '<li><span class="m-label">География</span><span>вся Беларусь</span></li>'
-            "</ul>"
-            '<div class="flyer-foot"><span>Telegram-канал</span>'
-            f'<a href="{CHANNEL_URL}" target="_blank" rel="noopener">'
-            f"@{CHANNEL} {ARROW_SVG}</a></div>"
-            "</div>"
-        )
+        rows = [
+            '<div class="digest-row is-static">'
+            '<span class="digest-row-top"><span class="digest-city">Опыт</span>'
+            '<span class="digest-date">0 лет</span></span>'
+            '<span class="digest-row-title">Продавцы, курьеры, повара, операторы</span>'
+            '<span class="digest-meta"><span>Обучение на месте</span></span></div>',
+            '<div class="digest-row is-static">'
+            '<span class="digest-row-top"><span class="digest-city">Диплом</span>'
+            '<span class="digest-date">не нужен</span></span>'
+            '<span class="digest-row-title">Вакансии без требований к образованию</span>'
+            '<span class="digest-meta"><span>Вся Беларусь</span></span></div>',
+            '<div class="digest-row is-static">'
+            '<span class="digest-row-top"><span class="digest-city">Telegram</span>'
+            '<span class="digest-date">каждый день</span></span>'
+            '<span class="digest-row-title">Свежие вакансии в вашем телефоне</span>'
+            '<span class="digest-meta"><span>Подписка бесплатная</span></span></div>',
+        ]
+        date_label = "сегодня"
 
-    back_html = ""
-    if back_job:
-        back_tags = '<span class="tag tag-city">#вакансия</span>'
-        if back_job["city_tag"]:
-            back_tags += f'<span class="tag">{esc(back_job["city_tag"])}</span>'
-        back_meta = ""
-        if back_job["salary"]:
-            back_meta = (
-                '<ul class="flyer-meta"><li>'
-                '<span class="m-label">Зарплата</span>'
-                f'<span class="m-salary">{esc(back_job["salary"])}</span>'
-                "</li></ul>"
-            )
-        back_html = (
-            '<div class="flyer flyer-back" aria-hidden="true">'
-            f'<div class="flyer-top">{back_tags}</div>'
-            f'<p class="flyer-title">{esc(back_job["title"])}</p>{back_meta}'
-            "</div>"
-        )
-    return back_html + main_html
-
-
-def render_ticker(cities: tuple[City, ...]) -> str:
-    items = [city.name for city in cities] + [
-        "продавец", "курьер", "повар", "разнорабочий", "оператор",
-        "кассир", "официант", "комплектовщик", "уборщик",
-    ]
-    parts: list[str] = []
-    for item in items:
-        parts.append(f'<span class="ticker-item">{esc(item)}</span>')
-        parts.append('<span class="ticker-star" aria-hidden="true">✦</span>')
-    group = f'<div class="ticker-group">{"".join(parts)}</div>'
     return (
-        '<div class="ticker" aria-hidden="true">'
-        f'<div class="ticker-track">{group}{group}</div>'
+        '<aside class="digest" aria-label="Свежие вакансии из Telegram-канала">'
+        '<div class="digest-head">'
+        '<div><p class="digest-eyebrow">Telegram-канал</p>'
+        '<p class="digest-heading">Свежее в канале</p></div>'
+        f'<span class="digest-stamp">{esc(date_label)}</span>'
         "</div>"
+        f'<div class="digest-list">{"".join(rows)}</div>'
+        '<div class="digest-foot"><span class="digest-live" aria-hidden="true"></span>'
+        "<span>Обновляется автоматически</span>"
+        f'<a href="{CHANNEL_URL}" target="_blank" rel="noopener">Все вакансии</a></div>'
+        "</aside>"
     )
 
 
@@ -814,19 +811,19 @@ def render_header(rel: str) -> str:
       {LOGO_MARK}
       <span class="brand-text">
         <span class="brand-name">Работа без опыта</span>
-        <span class="brand-sub">в Беларуси · Telegram-канал</span>
+        <span class="brand-sub">Беларусь · Telegram</span>
       </span>
     </a>
-    <nav class="nav" aria-label="Основная навигация">
+    <nav class="nav" id="site-nav" aria-label="Основная навигация">
       <ul>
         <li><a href="{rel}#vakansii">Вакансии</a></li>
         <li><a href="{rel}#goroda">Города</a></li>
-        <li><a href="{rel}#razmestit">Как разместить</a></li>
+        <li><a href="{rel}#razmestit">Разместить</a></li>
         <li><a href="{rel}#voprosy">Вопросы</a></li>
       </ul>
-      <a class="btn btn-primary nav-cta" href="{CHANNEL_URL}" target="_blank" rel="noopener">Открыть канал {ARROW_SVG}</a>
+      <a class="btn btn-primary nav-cta" href="{CHANNEL_URL}" target="_blank" rel="noopener">Открыть канал</a>
     </nav>
-    <a class="btn btn-primary header-cta" href="{CHANNEL_URL}" target="_blank" rel="noopener">Открыть канал {ARROW_SVG}</a>
+    <a class="btn btn-primary header-cta" href="{CHANNEL_URL}" target="_blank" rel="noopener">Открыть канал</a>
     <button class="nav-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="site-nav">
       <span></span><span></span>
     </button>
@@ -844,11 +841,11 @@ def render_footer(rel: str) -> str:
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="{rel}#top">
+        <a class="brand" href="{rel}#top" aria-label="Работа без опыта в Беларуси — на главную">
           {LOGO_MARK}
           <span class="brand-text">
             <span class="brand-name">Работа без опыта</span>
-            <span class="brand-sub">в Беларуси · Telegram-канал</span>
+            <span class="brand-sub">Беларусь · Telegram</span>
           </span>
         </a>
         <p>Telegram-канал о работе без опыта и без диплома по всей Беларуси. Свежие вакансии каждый день, резюме и размещение объявлений — через администратора @{ADMIN}.</p>
@@ -866,7 +863,7 @@ def render_footer(rel: str) -> str:
         <h3>Города</h3>
         <ul>
           {city_links}
-          <li><a href="{rel}#goroda">Все города →</a></li>
+          <li><a href="{rel}#goroda">Все {len(CITIES)} городов</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -902,19 +899,19 @@ def render_cta(city: City | None = None) -> str:
             "Свежие вакансии без опыта и без диплома — каждый день в вашем Telegram. "
             "Подпишитесь и следите за новыми постами по своему городу."
         )
-    return f"""<div class="cta-wrap">
-  <div class="container">
-    <section class="cta-band" aria-labelledby="cta-title">
-      <p class="cta-eyebrow">Telegram-канал · @{CHANNEL}</p>
+    return f"""<section class="cta-band" aria-labelledby="cta-title">
+  <div class="container cta-inner">
+    <div class="cta-copy">
+      <p class="cta-label">Telegram-канал · @{CHANNEL}</p>
       <h2 id="cta-title">{esc(title)}</h2>
       <p>{esc(text)}</p>
-      <div class="cta-actions">
-        <a class="btn btn-primary btn-lg" href="{CHANNEL_URL}" target="_blank" rel="noopener">Открыть канал в Telegram {ARROW_SVG}</a>
-        <a class="btn btn-lg" href="{ADMIN_URL}" target="_blank" rel="noopener">Разместить объявление</a>
-      </div>
-    </section>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-light btn-lg" href="{CHANNEL_URL}" target="_blank" rel="noopener">Открыть канал</a>
+      <a class="btn btn-outline-light btn-lg" href="{ADMIN_URL}" target="_blank" rel="noopener">Разместить объявление</a>
+    </div>
   </div>
-</div>"""
+</section>"""
 
 
 def render_faq(items: list[tuple[str, str]]) -> str:
@@ -970,7 +967,7 @@ def render_head(
   <meta name="description" content="{esc(description)}">
   <link rel="canonical" href="{esc(canonical)}">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#f3eee2">
+  <meta name="theme-color" content="#f5f6f2">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Работа без опыта в Беларуси">
@@ -980,12 +977,14 @@ def render_head(
   <meta property="og:image" content="{og_image}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Работа без опыта в Беларуси — Telegram-канал о вакансиях">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{og}">
   <meta name="twitter:description" content="{esc(description)}">
   <meta name="twitter:image" content="{og_image}">
+  <meta name="twitter:image:alt" content="Работа без опыта в Беларуси — Telegram-канал о вакансиях">
   <link rel="icon" type="image/svg+xml" href="{rel}assets/favicon.svg">
-  <link rel="preload" href="{rel}assets/fonts/unbounded-800-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{rel}assets/fonts/sourceserif4-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{rel}assets/fonts/golos-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{rel}assets/style.css">
   <script src="{rel}assets/app.js" defer></script>
@@ -1097,20 +1096,18 @@ def build_home(jobs: list[dict], updated_dt: datetime) -> str:
     latest = jobs[:6]
 
     city_cards = []
-    for index, city in enumerate(CITIES, start=1):
+    for city in CITIES:
         city_cards.append(
-            f'<a class="city-card" href="{city.slug}/">'
-            f'<span class="city-index">{index:02d}</span>'
+            f'<a class="city-row" href="{city.slug}/">'
             '<span class="city-main">'
             f'<span class="city-name">{esc(city.name)}</span>'
-            f'<span class="city-desc">{esc(city.search_tag)} · {esc(city.region)}</span>'
+            f'<span class="city-region">{esc(city.region)}</span>'
             "</span>"
-            f'<span class="city-arrow" aria-hidden="true">{ARROW_SVG}</span>'
+            f'<span class="city-chevron" aria-hidden="true">{CHEVRON_SVG}</span>'
             "</a>"
         )
 
-    ticker = render_ticker(CITIES)
-    hero_flyer = render_hero_flyer(jobs)
+    hero_digest = render_hero_digest(jobs)
     jobs_block = render_jobs_empty()
     if latest:
         filler = ""
@@ -1125,192 +1122,153 @@ def build_home(jobs: list[dict], updated_dt: datetime) -> str:
             )
         jobs_block = render_jobs_grid(latest, filler)
 
+    facts = f"""
+      <article class="fact">
+        <span class="fact-icon" aria-hidden="true">{ICON_FEED}</span>
+        <h3>Опыт — ноль. Желание — есть.</h3>
+        <p>В канале только вакансии, где опыт работы и диплом не требуются: продавцы, курьеры, повара, разнорабочие, операторы и другие позиции для старта.</p>
+      </article>
+      <article class="fact">
+        <span class="fact-icon" aria-hidden="true">{ICON_DOC}</span>
+        <h3>Диплом не спросят</h3>
+        <p>Смотрим вакансии без требований к образованию — устраивайтесь на первую работу, подработку или меняйте сферу.</p>
+      </article>
+      <article class="fact">
+        <span class="fact-icon" aria-hidden="true">{ICON_PIN}</span>
+        <h3>Вся Беларусь</h3>
+        <p>Минск, Гомель, Брест, Витебск, Гродно, Могилёв и другие города. У каждой вакансии есть тег города — искать по нему удобно.</p>
+      </article>
+      <article class="fact fact-accent">
+        <span class="fact-icon" aria-hidden="true">{ICON_SEND}</span>
+        <h3>Хотите опубликовать вакансию или резюме?</h3>
+        <p>Пользователи не пишут в канал напрямую: объявления выходят через администратора @{ADMIN} с нужными тегами, а под постом появляется кнопка «Разместить объявление».</p>
+        <a class="fact-link" href="{ADMIN_URL}" target="_blank" rel="noopener">Разместить объявление</a>
+      </article>
+    """
+
     schema = main_jsonld(f"{iso_date}T{updated_dt:%H:%M}:00+03:00")
 
-    return f"""<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{esc(MAIN_TITLE)}</title>
-  <meta name="description" content="{esc(MAIN_DESCRIPTION)}">
-  <link rel="canonical" href="{SITE_URL}">
-  <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#f3eee2">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="ru_RU">
-  <meta property="og:site_name" content="Работа без опыта в Беларуси">
-  <meta property="og:title" content="Работа без опыта в Беларуси — вакансии и резюме">
-  <meta property="og:description" content="{esc(MAIN_DESCRIPTION)}">
-  <meta property="og:url" content="{SITE_URL}">
-  <meta property="og:image" content="{SITE_URL}assets/og.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Работа без опыта в Беларуси — вакансии и резюме">
-  <meta name="twitter:description" content="{esc(MAIN_DESCRIPTION)}">
-  <meta name="twitter:image" content="{SITE_URL}assets/og.png">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="preload" href="assets/fonts/unbounded-800-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/golos-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css">
-  <script src="assets/app.js" defer></script>
-  {jsonld_script(schema)}
-</head>
+    return f"""{render_head(
+        title=MAIN_TITLE,
+        description=MAIN_DESCRIPTION,
+        canonical=SITE_URL,
+        rel="",
+        jsonld=schema,
+        og_title="Работа без опыта в Беларуси — вакансии и резюме",
+    )}
 <body id="top">
   <a class="skip-link" href="#main">Перейти к содержанию</a>
-  <div class="topline">Вакансии без опыта и без диплома<span class="sep">✦</span><b>по всей Беларуси</b><span class="sep">✦</span>каждый день в Telegram</div>
   {render_header("")}
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Telegram-канал · Беларусь</p>
-          <h1 id="hero-title">Работа<br><span class="hl">без опыта</span><br>в Беларуси<span class="dot">.</span></h1>
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Telegram-канал · Беларусь</p>
+          <h1 id="hero-title">Работа без опыта<br>в Беларуси</h1>
           <p class="lead">Свежие вакансии <strong>без опыта и без диплома</strong> каждый день, по всей стране. Продавцы, курьеры, повара, разнорабочие, операторы — выбирайте подходящую и откликайтесь напрямую.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary btn-lg" href="{CHANNEL_URL}" target="_blank" rel="noopener">Смотреть вакансии {ARROW_SVG}</a>
-            <a class="btn btn-lg" href="{ADMIN_URL}" target="_blank" rel="noopener">Разместить объявление</a>
+            <a class="btn btn-primary btn-lg" href="{CHANNEL_URL}" target="_blank" rel="noopener">Смотреть вакансии</a>
+            <a class="btn btn-secondary btn-lg" href="{ADMIN_URL}" target="_blank" rel="noopener">Разместить объявление</a>
           </div>
           <ul class="hero-points">
-            <li>0 опыта — можно</li>
-            <li>Без диплома</li>
-            <li>Подписка бесплатная</li>
+            <li>{CHECK_SVG}0 опыта — можно</li>
+            <li>{CHECK_SVG}Без диплома</li>
+            <li>{CHECK_SVG}Подписка бесплатная</li>
           </ul>
         </div>
-        <div class="hero-art">
-          {hero_flyer}
-          <div class="hero-sticker" aria-hidden="true"><small>можно!</small>без<br>опыта</div>
-        </div>
+        <div class="hero-panel">{hero_digest}</div>
       </div>
     </section>
-
-    {ticker}
 
     <section class="section" id="vakansii" aria-labelledby="jobs-title">
       <div class="container">
         <div class="section-head-row">
           <div class="section-head">
-            <p class="kicker">01 · Витрина</p>
             <h2 id="jobs-title">Свежие вакансии из канала</h2>
-            <p class="sub">Последние посты, которые вышли в Telegram-канале. Витрина обновляется автоматически — нажмите на вакансию, чтобы открыть её целиком.</p>
+            <p>Последние посты, которые вышли в Telegram-канале. Витрина обновляется автоматически — откройте вакансию, чтобы посмотреть подробности.</p>
           </div>
-          <a class="head-link" href="{CHANNEL_URL}" target="_blank" rel="noopener">Все вакансии в Telegram {ARROW_SVG}</a>
+          <a class="head-link" href="{CHANNEL_URL}" target="_blank" rel="noopener">Все вакансии в Telegram</a>
         </div>
         {jobs_block}
         <p class="jobs-note">Последнее обновление витрины: <b>{esc(updated)}</b> (Минск). <span>Вакансии публикуются с тегами #вакансия и #Город.</span></p>
       </div>
     </section>
 
-    <section class="section" id="o-kanale" aria-labelledby="about-title">
+    <section class="section section-surface" id="o-kanale" aria-labelledby="about-title">
       <div class="container">
         <div class="section-head">
-          <p class="kicker">02 · Коротко о канале</p>
           <h2 id="about-title">Что нужно знать о канале</h2>
-          <p class="sub">Никаких «опыт от 3 лет» и дипломов: только вакансии, где можно начать с нуля, и понятные правила размещения.</p>
+          <p>Никаких «опыт от 3 лет» и дипломов: только вакансии, где можно начать с нуля, и понятные правила размещения.</p>
         </div>
-        <div class="bento">
-          <article class="bento-card bento-a">
-            <span class="bento-zero" aria-hidden="true">0</span>
-            <p class="bento-kicker">Главное правило</p>
-            <div>
-              <h3>Опыт — ноль. Желание — есть.</h3>
-              <p>В канале только вакансии, где опыт работы и диплом не требуются: продавцы, курьеры, повара, разнорабочие, операторы и другие позиции для старта.</p>
-            </div>
-          </article>
-          <article class="bento-card bento-b">
-            <p class="bento-kicker">Без диплома</p>
-            <div>
-              <h3>Диплом не спросят</h3>
-              <p>Смотрим вакансии без требований к образованию — устраивайтесь на первую работу, подработку или меняйте сферу.</p>
-            </div>
-          </article>
-          <article class="bento-card bento-c">
-            <p class="bento-kicker">География</p>
-            <div>
-              <h3>Вся Беларусь</h3>
-              <p>Минск, Гомель, Брест, Витебск, Гродно, Могилёв и другие города. У каждой вакансии есть тег города — искать по нему удобно.</p>
-            </div>
-          </article>
-          <article class="bento-card bento-d">
-            <span class="bento-arrow" aria-hidden="true">{ARROW_SVG}</span>
-            <p class="bento-kicker">Размещение</p>
-            <div>
-              <h3>Хотите опубликовать вакансию или резюме?</h3>
-              <p>Пользователи не пишут в канал напрямую: объявления выходят через администратора @{ADMIN} с нужными тегами, а под постом появляется кнопка «Разместить объявление».</p>
-              <a class="bento-link" href="{ADMIN_URL}" target="_blank" rel="noopener">Разместить объявление {ARROW_SVG}</a>
-            </div>
-          </article>
-        </div>
+        <div class="facts">{facts}</div>
       </div>
     </section>
 
-    <section class="cities-section" id="goroda" aria-labelledby="cities-title">
+    <section class="section" id="goroda" aria-labelledby="cities-title">
       <div class="container">
-        <div class="section-head">
-          <p class="kicker">03 · Города</p>
-          <h2 id="cities-title">Работа без опыта по городам</h2>
-          <p class="sub">Выберите город — откроется отдельная страница с вакансиями без опыта, подсказками для старта и поиском по тегу в Telegram.</p>
+        <div class="section-head-row">
+          <div class="section-head">
+            <h2 id="cities-title">Работа без опыта по городам</h2>
+            <p>Выберите город — откроется страница с вакансиями без опыта, подсказками для старта и поиском по тегу в Telegram.</p>
+          </div>
+          <p class="section-count">{len(CITIES)} городов</p>
         </div>
-        <div class="cities-grid">
-          {"".join(city_cards)}
-        </div>
+        <div class="city-index">{"".join(city_cards)}</div>
         <div class="cities-note">
           <p><b>Нет вашего города в списке?</b> Ищите вакансии по хештегу <b>#Город</b> прямо в Telegram — география канала постоянно растёт.</p>
-          <a class="btn" href="{CHANNEL_URL}" target="_blank" rel="noopener">Открыть канал {ARROW_SVG}</a>
+          <a class="btn btn-secondary" href="{CHANNEL_URL}" target="_blank" rel="noopener">Открыть канал</a>
         </div>
       </div>
     </section>
 
-    <section class="section" id="razmestit" aria-labelledby="how-title">
+    <section class="section section-surface" id="razmestit" aria-labelledby="how-title">
       <div class="container how-grid">
         <div class="how-copy">
-          <p class="kicker">04 · Размещение</p>
           <h2 id="how-title">Есть вакансия или ищете сотрудника?</h2>
           <p>Напишите администратору в Telegram — он проверит объявление, оформит пост с тегами и опубликует его в канале. Так же можно разместить резюме.</p>
-          <ul class="how-rules">
-            <li>Только вакансии без опыта и без требований к образованию — и резюме соискателей.</li>
-            <li>Обязательные теги: #вакансия или #резюме и #Город — их добавит администратор.</li>
-            <li>Без спама, обмана, предоплаты и рекламы запрещённых услуг.</li>
+          <ul class="checklist">
+            <li>{CHECK_SVG}<span>Только вакансии без опыта и без требований к образованию — и резюме соискателей.</span></li>
+            <li>{CHECK_SVG}<span>Обязательные теги: #вакансия или #резюме и #Город — их добавит администратор.</span></li>
+            <li>{CHECK_SVG}<span>Без спама, обмана, предоплаты и рекламы запрещённых услуг.</span></li>
           </ul>
           <div class="how-actions">
-            <a class="btn btn-primary btn-lg" href="{ADMIN_URL}" target="_blank" rel="noopener">Написать @{ADMIN} {ARROW_SVG}</a>
-            <a class="link-quiet" href="{RULES_URL}" target="_blank" rel="noopener">Правила канала {ARROW_SVG}</a>
+            <a class="btn btn-primary" href="{ADMIN_URL}" target="_blank" rel="noopener">Написать @{ADMIN}</a>
+            <a class="link-quiet" href="{RULES_URL}" target="_blank" rel="noopener">Правила канала</a>
           </div>
           <p class="how-small">Пользователи не могут публиковать сообщения в канале напрямую — это защита от спама.</p>
         </div>
-        <div class="steps">
-          <article class="step">
-            <span class="step-num">01</span>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num">1</span>
             <div>
               <h3>Напишите администратору</h3>
               <p>В Telegram: <a href="{ADMIN_URL}" target="_blank" rel="noopener">@{ADMIN}</a>. Укажите город, должность, условия работы, зарплату и контакт для связи.</p>
             </div>
-          </article>
-          <article class="step">
-            <span class="step-num">02</span>
+          </li>
+          <li class="step">
+            <span class="step-num">2</span>
             <div>
               <h3>Администратор оформит пост</h3>
               <p>Добавит обязательные теги #вакансия или #резюме и #Город, проверит текст и опубликует объявление в канале.</p>
             </div>
-          </article>
-          <article class="step">
-            <span class="step-num">03</span>
+          </li>
+          <li class="step">
+            <span class="step-num">3</span>
             <div>
               <h3>Объявление увидят подписчики</h3>
               <p>В тексте поста будет ссылка на вакансию, а под постом — кнопка «Разместить объявление». Ссылкой удобно делиться в один клик.</p>
             </div>
-          </article>
-        </div>
+          </li>
+        </ol>
       </div>
     </section>
 
     <section class="section faq-section" id="voprosy" aria-labelledby="faq-title">
-      <div class="container">
-        <div class="section-head">
-          <p class="kicker">05 · Вопросы</p>
+      <div class="container faq-grid">
+        <div class="section-head faq-head">
           <h2 id="faq-title">Частые вопросы</h2>
-          <p class="sub">Коротко о том, как устроен канал, какие вакансии здесь публикуются и как разместить своё объявление.</p>
+          <p>Коротко о том, как устроен канал, какие вакансии здесь публикуются и как разместить своё объявление.</p>
+          <a class="text-link" href="{ADMIN_URL}" target="_blank" rel="noopener">Не нашли ответ? Напишите администратору</a>
         </div>
         {render_faq_section(MAIN_FAQ)}
       </div>
@@ -1452,7 +1410,7 @@ def build_city(city: City, jobs: list[dict], updated_dt: datetime) -> str:
             'Последние вакансии по тегу <b>'
             f"{esc(city.search_tag)}</b> из канала. Все посты по городу — "
             f'<a class="link-quiet" href="{esc(city.search_url)}" target="_blank" '
-            f'rel="noopener">в поиске Telegram {ARROW_SVG}</a>.'
+            f'rel="noopener">в поиске Telegram</a>.'
         )
         jobs_note_html = f'<p class="jobs-note">{jobs_note}</p>'
     else:
@@ -1460,11 +1418,11 @@ def build_city(city: City, jobs: list[dict], updated_dt: datetime) -> str:
         jobs_note_html = ""
 
     tips_html = []
-    for index, (tip_title, tip_text) in enumerate(CITY_TIPS, start=1):
+    for tip_title, tip_text in CITY_TIPS:
         text = tip_text.format(tag=city.search_tag, in_city=city.in_city)
         tips_html.append(
-            '<article class="tip-card">'
-            f'<span class="tip-icon" aria-hidden="true">{index:02d}</span>'
+            '<article class="tip">'
+            f'<span class="tip-icon" aria-hidden="true">{CHECK_SVG}</span>'
             f"<div><h3>{esc(tip_title)}</h3><p>{esc(text)}</p></div>"
             "</article>"
         )
@@ -1484,39 +1442,15 @@ def build_city(city: City, jobs: list[dict], updated_dt: datetime) -> str:
     chips.append('<a class="city-chip" href="../#goroda">Все города</a>')
 
     lead = esc(city.intro)
-    return f"""<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{esc(title)}</title>
-  <meta name="description" content="{esc(description)}">
-  <link rel="canonical" href="{esc(city.url)}">
-  <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#f3eee2">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="ru_RU">
-  <meta property="og:site_name" content="Работа без опыта в Беларуси">
-  <meta property="og:title" content="{esc(title)}">
-  <meta property="og:description" content="{esc(description)}">
-  <meta property="og:url" content="{esc(city.url)}">
-  <meta property="og:image" content="{SITE_URL}assets/og.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{esc(title)}">
-  <meta name="twitter:description" content="{esc(description)}">
-  <meta name="twitter:image" content="{SITE_URL}assets/og.png">
-  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-  <link rel="preload" href="../assets/fonts/unbounded-800-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../assets/fonts/golos-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/style.css">
-  <script src="../assets/app.js" defer></script>
-  {jsonld_script(schema)}
-</head>
+    return f"""{render_head(
+        title=title,
+        description=description,
+        canonical=city.url,
+        rel="../",
+        jsonld=schema,
+    )}
 <body id="top">
   <a class="skip-link" href="#main">Перейти к содержанию</a>
-  <div class="topline">Вакансии без опыта и без диплома<span class="sep">✦</span><b>{esc(city.name)} и вся Беларусь</b><span class="sep">✦</span>каждый день в Telegram</div>
   {render_header("../")}
   <main id="main">
     <section class="city-hero" aria-labelledby="city-title">
@@ -1526,55 +1460,52 @@ def build_city(city: City, jobs: list[dict], updated_dt: datetime) -> str:
           <a href="../#goroda">Города</a><span class="sep" aria-hidden="true">/</span>
           <span aria-current="page">{esc(city.name)}</span>
         </nav>
-        <div class="city-hero-grid">
+        <div class="hero-grid">
           <div>
-            <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>{esc(city.region)} · {esc(city.tagline)}</p>
-            <h1 id="city-title">Работа<br>без опыта<br><span class="hl">{esc(city.in_city)}</span><span class="dot">.</span></h1>
+            <p class="eyebrow"><span class="dot" aria-hidden="true"></span>{esc(city.region)} · {esc(city.tagline)}</p>
+            <h1 id="city-title">Работа без опыта<br><span class="hero-place">{esc(city.in_city)}</span></h1>
             <p class="lead">{lead}</p>
             <div class="hero-actions">
-              <a class="btn btn-primary btn-lg" href="{esc(city.search_url)}" target="_blank" rel="noopener">Вакансии {esc(city.in_city)} в Telegram {ARROW_SVG}</a>
-              <a class="btn btn-lg" href="{ADMIN_URL}" target="_blank" rel="noopener">Разместить объявление</a>
+              <a class="btn btn-primary btn-lg" href="{esc(city.search_url)}" target="_blank" rel="noopener">Вакансии {esc(city.in_city)} в Telegram</a>
+              <a class="btn btn-secondary btn-lg" href="{ADMIN_URL}" target="_blank" rel="noopener">Разместить объявление</a>
             </div>
             <ul class="hero-points">
-              <li>0 опыта — можно</li>
-              <li>Без диплома</li>
-              <li>Тег {esc(city.search_tag)}</li>
+              <li>{CHECK_SVG}0 опыта — можно</li>
+              <li>{CHECK_SVG}Без диплома</li>
+              <li>{CHECK_SVG}Тег {esc(city.search_tag)}</li>
             </ul>
           </div>
-          <div class="city-poster" aria-hidden="true">
-            <span class="poster-label">Город на карте канала</span>
-            <div>
-              <p class="poster-city">{esc(city.name)}</p>
-              <p class="poster-sub">работа без опыта</p>
+          <aside class="city-poster" aria-label="Город в канале">
+            <p class="poster-label">Город в канале</p>
+            <p class="poster-city">{esc(city.name)}</p>
+            <p class="poster-sub">Работа без опыта · {esc(city.region)}</p>
+            <div class="poster-foot">
+              <span class="poster-tag">{esc(city.search_tag)}</span>
+              <a href="{esc(city.search_url)}" target="_blank" rel="noopener">Все вакансии</a>
             </div>
-            <span class="poster-tag">{esc(city.search_tag)}</span>
-          </div>
+          </aside>
         </div>
       </div>
     </section>
 
-    {render_ticker(CITIES)}
-
-    <section class="city-jobs" id="vakansii" aria-labelledby="city-jobs-title">
+    <section class="section section-surface city-jobs" id="vakansii" aria-labelledby="city-jobs-title">
       <div class="container">
         <div class="section-head-row">
           <div class="section-head">
-            <p class="kicker">Витрина · {esc(city.name)}</p>
             <h2 id="city-jobs-title">Вакансии без опыта {esc(city.in_city)}</h2>
-            <p class="sub">Последние посты из канала с тегом {esc(city.search_tag)}. Витрина обновляется автоматически — откройте вакансию, чтобы посмотреть подробности.</p>
+            <p>Последние посты из канала с тегом {esc(city.search_tag)}. Витрина обновляется автоматически — откройте вакансию, чтобы посмотреть подробности.</p>
           </div>
-          <a class="head-link" href="{esc(city.search_url)}" target="_blank" rel="noopener">Все {esc(city.search_tag)} в Telegram {ARROW_SVG}</a>
+          <a class="head-link" href="{esc(city.search_url)}" target="_blank" rel="noopener">Все {esc(city.search_tag)} в Telegram</a>
         </div>
         {jobs_block}
         {jobs_note_html}
       </div>
     </section>
 
-    <section class="city-info" aria-labelledby="city-about-title">
+    <section class="section city-info" aria-labelledby="city-about-title">
       <div class="container">
         <div class="city-info-grid">
           <div class="city-about">
-            <p class="kicker">О работе {esc(city.in_city)}</p>
             <h2 id="city-about-title">Что важно знать о старте {esc(city.in_city)}</h2>
             <p>{esc(city.note)}</p>
             <p>В канале «Работа без опыта в Беларуси | Вакансии и резюме» выходят свежие вакансии без опыта и без требований к образованию. У каждого поста есть тег города — {esc(city.search_tag)}, — а в тексте поста есть ссылка «Открыть вакансию» на страницу с подробностями. Под постом — кнопка «Разместить объявление».</p>
@@ -1610,50 +1541,40 @@ def build_city(city: City, jobs: list[dict], updated_dt: datetime) -> str:
 
 
 def build_404() -> str:
-    rel = ""
-    body = f"""<!doctype html>
+    return f"""<!doctype html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Страница не найдена — Работа без опыта в Беларуси</title>
   <meta name="robots" content="noindex, follow">
-  <meta name="theme-color" content="#f3eee2">
+  <meta name="theme-color" content="#f5f6f2">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="assets/fonts/sourceserif4-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/golos-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/style.css">
   <script src="assets/app.js" defer></script>
 </head>
 <body id="top">
-  <div class="topline">Вакансии без опыта и без диплома<span class="sep">✦</span><b>по всей Беларуси</b><span class="sep">✦</span>каждый день в Telegram</div>
-  <header class="site-header" id="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="./" aria-label="Работа без опыта в Беларуси — на главную">
-        {LOGO_MARK}
-        <span class="brand-text">
-          <span class="brand-name">Работа без опыта</span>
-          <span class="brand-sub">в Беларуси · Telegram-канал</span>
-        </span>
-      </a>
-      <a class="btn btn-primary header-cta" href="./">На главную {ARROW_SVG}</a>
-    </div>
-  </header>
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+  {render_header("./")}
   <main id="main">
     <section class="not-found">
-      <div class="container">
-        <p class="code" aria-hidden="true">404</p>
+      <div class="container not-found-inner">
+        <p class="not-found-code" aria-hidden="true">404</p>
         <h1>Такой страницы нет</h1>
         <p>Возможно, ссылка устарела или в адресе опечатка. Свежие вакансии без опыта по всей Беларуси — на главной странице и в Telegram-канале.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="./">На главную {ARROW_SVG}</a>
-          <a class="btn btn-lg" href="{CHANNEL_URL}" target="_blank" rel="noopener">Открыть канал в Telegram</a>
+          <a class="btn btn-primary btn-lg" href="./">На главную</a>
+          <a class="btn btn-secondary btn-lg" href="{CHANNEL_URL}" target="_blank" rel="noopener">Открыть канал в Telegram</a>
         </div>
       </div>
     </section>
   </main>
+  {render_footer("./")}
 </body>
 </html>
 """
-    return body
 
 
 def build_sitemap(updated_date: str) -> str:

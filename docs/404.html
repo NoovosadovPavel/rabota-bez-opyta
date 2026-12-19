@@ -5,37 +5,97 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Страница не найдена — Работа без опыта в Беларуси</title>
   <meta name="robots" content="noindex, follow">
-  <meta name="theme-color" content="#f3eee2">
+  <meta name="theme-color" content="#f5f6f2">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="assets/fonts/sourceserif4-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/golos-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/style.css">
   <script src="assets/app.js" defer></script>
 </head>
 <body id="top">
-  <div class="topline">Вакансии без опыта и без диплома<span class="sep">✦</span><b>по всей Беларуси</b><span class="sep">✦</span>каждый день в Telegram</div>
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
   <header class="site-header" id="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="./" aria-label="Работа без опыта в Беларуси — на главную">
-        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#17160f"/><path d="M32 9c1.6 12.4 10.6 21.4 23 23-12.4 1.6-21.4 10.6-23 23-1.6-12.4-10.6-21.4-23-23 12.4-1.6 21.4-10.6 23-23Z" fill="#ff5a1f"/><circle cx="47.5" cy="16.5" r="5" fill="#d8f25a"/></svg>
-        <span class="brand-text">
-          <span class="brand-name">Работа без опыта</span>
-          <span class="brand-sub">в Беларуси · Telegram-канал</span>
-        </span>
-      </a>
-      <a class="btn btn-primary header-cta" href="./">На главную <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-    </div>
-  </header>
+  <div class="container header-inner">
+    <a class="brand" href="./#top" aria-label="Работа без опыта в Беларуси — на главную">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#146b4f"/><path d="M11.5 14.5h17M11.5 20h11M11.5 25.5h14" stroke="#f7f8f4" stroke-width="2.4" stroke-linecap="round"/><circle cx="28.5" cy="25.5" r="2.2" fill="#b9d8c7"/></svg>
+      <span class="brand-text">
+        <span class="brand-name">Работа без опыта</span>
+        <span class="brand-sub">Беларусь · Telegram</span>
+      </span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Основная навигация">
+      <ul>
+        <li><a href="./#vakansii">Вакансии</a></li>
+        <li><a href="./#goroda">Города</a></li>
+        <li><a href="./#razmestit">Разместить</a></li>
+        <li><a href="./#voprosy">Вопросы</a></li>
+      </ul>
+      <a class="btn btn-primary nav-cta" href="https://t.me/rabota_bez_opyta_by" target="_blank" rel="noopener">Открыть канал</a>
+    </nav>
+    <a class="btn btn-primary header-cta" href="https://t.me/rabota_bez_opyta_by" target="_blank" rel="noopener">Открыть канал</a>
+    <button class="nav-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="site-nav">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
   <main id="main">
     <section class="not-found">
-      <div class="container">
-        <p class="code" aria-hidden="true">404</p>
+      <div class="container not-found-inner">
+        <p class="not-found-code" aria-hidden="true">404</p>
         <h1>Такой страницы нет</h1>
         <p>Возможно, ссылка устарела или в адресе опечатка. Свежие вакансии без опыта по всей Беларуси — на главной странице и в Telegram-канале.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="./">На главную <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-          <a class="btn btn-lg" href="https://t.me/rabota_bez_opyta_by" target="_blank" rel="noopener">Открыть канал в Telegram</a>
+          <a class="btn btn-primary btn-lg" href="./">На главную</a>
+          <a class="btn btn-secondary btn-lg" href="https://t.me/rabota_bez_opyta_by" target="_blank" rel="noopener">Открыть канал в Telegram</a>
         </div>
       </div>
     </section>
   </main>
+  <footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="./#top" aria-label="Работа без опыта в Беларуси — на главную">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#146b4f"/><path d="M11.5 14.5h17M11.5 20h11M11.5 25.5h14" stroke="#f7f8f4" stroke-width="2.4" stroke-linecap="round"/><circle cx="28.5" cy="25.5" r="2.2" fill="#b9d8c7"/></svg>
+          <span class="brand-text">
+            <span class="brand-name">Работа без опыта</span>
+            <span class="brand-sub">Беларусь · Telegram</span>
+          </span>
+        </a>
+        <p>Telegram-канал о работе без опыта и без диплома по всей Беларуси. Свежие вакансии каждый день, резюме и размещение объявлений — через администратора @arealon_dark.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Разделы</h3>
+        <ul>
+          <li><a href="./#vakansii">Свежие вакансии</a></li>
+          <li><a href="./#goroda">Города</a></li>
+          <li><a href="./#razmestit">Как разместить</a></li>
+          <li><a href="./#voprosy">Вопросы и ответы</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Города</h3>
+        <ul>
+          <li><a href="./minsk/">Работа без опыта в Минске</a></li><li><a href="./gomel/">Работа без опыта в Гомеле</a></li><li><a href="./brest/">Работа без опыта в Бресте</a></li><li><a href="./vitebsk/">Работа без опыта в Витебске</a></li><li><a href="./grodno/">Работа без опыта в Гродно</a></li><li><a href="./mogilev/">Работа без опыта в Могилёве</a></li>
+          <li><a href="./#goroda">Все 15 городов</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Telegram</h3>
+        <ul>
+          <li><a href="https://t.me/rabota_bez_opyta_by" target="_blank" rel="noopener">Канал @rabota_bez_opyta_by</a></li>
+          <li><a href="https://t.me/rabotabezopyta_news_bot" target="_blank" rel="noopener">Бот @rabotabezopyta_news_bot</a></li>
+          <li><a href="https://t.me/arealon_dark" target="_blank" rel="noopener">Администратор @arealon_dark</a></li>
+          <li><a href="https://t.me/rabota_bez_opyta_by/2" target="_blank" rel="noopener">Правила канала</a></li>
+          <li><a href="https://t.me/rabota_bez_opyta_by/12" target="_blank" rel="noopener">Навигация по городам</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 «Работа без опыта в Беларуси | Вакансии и резюме». Канал не является работодателем: вакансии собраны из открытых источников (rabota.by, praca.by, joblab.by) и объявлений работодателей. Проверяйте условия у нанимателя.</p>
+      <p>Беларусь · Telegram</p>
+    </div>
+  </div>
+</footer>
 </body>
 </html>
