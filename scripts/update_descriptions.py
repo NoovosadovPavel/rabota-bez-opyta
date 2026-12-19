@@ -44,6 +44,7 @@ async def update_channel_about(channel_username: str) -> None:
         return
 
     from telethon import TelegramClient
+    from telethon.errors import ChatAboutNotModifiedError
     from telethon.sessions import StringSession
     from telethon.tl.functions.messages import EditChatAboutRequest
 
@@ -58,8 +59,11 @@ async def update_channel_about(channel_username: str) -> None:
             print("Сессия аккаунта не авторизована — описание канала пропущено.")
             return
         entity = await client.get_entity(f"@{channel_username}")
-        await client(EditChatAboutRequest(peer=entity, about=CHANNEL_ABOUT))
-        print("Описание канала обновлено.")
+        try:
+            await client(EditChatAboutRequest(peer=entity, about=CHANNEL_ABOUT))
+            print("Описание канала обновлено.")
+        except ChatAboutNotModifiedError:
+            print("Описание канала уже актуально.")
     finally:
         await client.disconnect()
 

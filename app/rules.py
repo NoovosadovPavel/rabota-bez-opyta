@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-RULES_TEXT = """<b>📌 Правила канала «Работа без опыта | Вакансии и резюме»</b>
+from .descriptions import CHANNEL_TITLE
+
+RULES_TEXT = f"""<b>📌 Правила канала «{CHANNEL_TITLE}»</b>
 
 Здесь публикуем вакансии и резюме по всей Беларуси: работа без опыта и без требований к образованию.
 

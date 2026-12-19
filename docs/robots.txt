@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://noovosadovpavel.github.io/rabota-bez-opyta/sitemap.xml

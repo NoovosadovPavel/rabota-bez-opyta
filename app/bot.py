@@ -18,7 +18,6 @@ from .store import SeenStore, save_state
 from .telegram import (
     TelegramError,
     delete_webhook,
-    edit_message_reply_markup,
     get_updates,
     send_message,
     send_photo,
@@ -77,43 +76,8 @@ class BotApp:
             return f"https://t.me/{self.cfg.channel_username}/{message_id}"
         return f"https://t.me/c/{self.cfg.channel_id.lstrip('-').replace('100', '', 1)}/{message_id}"
 
-    def _post_keyboard(
-        self,
-        message_id: int = 0,
-        *,
-        vacancy_url: str = "",
-        share_text: str = "",
-    ) -> dict:
-        return make_post_keyboard(
-            channel_username=self.cfg.channel_username,
-            admin_username=self.cfg.admin_username,
-            message_id=message_id,
-            vacancy_url=vacancy_url,
-            share_text=share_text,
-        )
-
-    async def _decorate_post(
-        self,
-        message_id: int,
-        *,
-        vacancy_url: str = "",
-        share_text: str = "",
-    ) -> None:
-        """Обновляет кнопки поста, подставляя точную ссылку на него."""
-        if not message_id:
-            return
-        try:
-            await edit_message_reply_markup(
-                self.client,
-                self.cfg.bot_token,
-                self.cfg.channel_id,
-                message_id,
-                self._post_keyboard(
-                    message_id, vacancy_url=vacancy_url, share_text=share_text
-                ),
-            )
-        except TelegramError as e:
-            log.warning("Не удалось обновить кнопки поста %s: %s", message_id, e)
+    def _post_keyboard(self) -> dict:
+        return make_post_keyboard(self.cfg.admin_username)
 
     async def _publish_admin_post(self, message: dict) -> None:
         text = message.get("text") or message.get("caption") or ""
@@ -138,10 +102,7 @@ class BotApp:
             )
             return
 
-        share_text = (
-            f"Вакансия — {city}" if kind == "vacancy" else f"Резюме — {city}"
-        )
-        initial_keyboard = self._post_keyboard(0, share_text=share_text)
+        keyboard = self._post_keyboard()
         photos = message.get("photo") or []
         if photos:
             if len(body) > 850:
@@ -153,7 +114,7 @@ class BotApp:
                 self.cfg.channel_id,
                 photos[-1]["file_id"],
                 post,
-                reply_markup=initial_keyboard,
+                reply_markup=keyboard,
             )
         else:
             if not body:
@@ -170,11 +131,10 @@ class BotApp:
                 self.cfg.bot_token,
                 self.cfg.channel_id,
                 post,
-                reply_markup=initial_keyboard,
+                reply_markup=keyboard,
             )
 
         message_id = int(result.get("message_id", 0))
-        await self._decorate_post(message_id, share_text=share_text)
         link = self._channel_link(message_id)
         await send_message(
             self.client,
@@ -299,24 +259,18 @@ class BotApp:
                     posted_by_source.get(item.source, 0) + 1
                 )
                 continue
-            share_text = f"{item.title} — {item.city}"
+            keyboard = self._post_keyboard()
             try:
-                result = await send_message(
+                await send_message(
                     self.client,
                     self.cfg.bot_token,
                     self.cfg.channel_id,
                     post,
-                    reply_markup=self._post_keyboard(
-                        0, vacancy_url=item.link, share_text=share_text
-                    ),
+                    reply_markup=keyboard,
                 )
             except TelegramError as e:
                 log.error("Не удалось опубликовать %s: %s", item.key, e)
                 break
-            message_id = int(result.get("message_id", 0))
-            await self._decorate_post(
-                message_id, vacancy_url=item.link, share_text=share_text
-            )
             self.store.add(item.key)
             self.store.add(item.fingerprint)
             posted += 1

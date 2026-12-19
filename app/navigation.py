@@ -24,9 +24,14 @@ CITY_TAGS = (
 
 
 def channel_search_url(channel_username: str, hashtag: str) -> str:
+    """Ссылка на публичную витрину канала с поиском по хештегу.
+
+    Формат t.me/<канал>?q=... приложения Telegram игнорируют (открывают
+    канал без поиска), а t.me/s/<канал>?q=... открывает витрину с фильтром.
+    """
     channel = channel_username.lstrip("@")
     tag = hashtag if hashtag.startswith("#") else f"#{hashtag}"
-    return f"https://t.me/{channel}?q={quote(tag, safe='')}"
+    return f"https://t.me/s/{channel}?q={quote(tag, safe='')}"
 
 
 def make_navigation_keyboard(channel_username: str, admin_username: str) -> dict:

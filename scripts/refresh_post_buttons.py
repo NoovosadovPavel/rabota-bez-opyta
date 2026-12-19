@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Обновляет кнопки уже опубликованных постов канала (идемпотентно).
 
-- переименовывает старую кнопку «Написать админу» в «Разместить объявление»;
-- вакансиям добавляет «Поделиться» и «Разместить объявление» с точной ссылкой на пост;
-- закреплённым правилам добавляет кнопки «Навигация» и «Разместить объявление».
+Схема кнопок:
+- под вакансиями и резюме — только «Разместить объявление» (ссылка на админа),
+  ссылка на саму вакансию остаётся в тексте поста;
+- в навигационном посте — кнопки городов, «Все вакансии», «Резюме»
+  и «Разместить объявление»;
+- в закреплённых правилах — «Навигация по каналу» и «Разместить объявление».
 
 Запуск: TG_SECRETS_DIR=~/.config/opencode/tg-autolenta2 python scripts/refresh_post_buttons.py
 """
@@ -25,7 +28,6 @@ from app.navigation import make_navigation_keyboard  # noqa: E402
 from app.sources import USER_AGENT  # noqa: E402
 from app.telegram import edit_message_reply_markup  # noqa: E402
 
-OLD_ADMIN_LABEL = "Написать админу"
 ADMIN_LABEL = "Разместить объявление"
 
 
@@ -39,26 +41,12 @@ def _buttons(message) -> list[tuple[str, str]]:
     return result
 
 
-def _renamed_keyboard(message) -> dict | None:
-    """Возвращает клавиатуру с переименованной старой кнопкой или None."""
-    markup = getattr(message, "reply_markup", None)
-    rows: list[list[dict[str, str]]] = []
-    changed = False
-    for row in getattr(markup, "rows", None) or []:
-        new_row: list[dict[str, str]] = []
-        for button in row.buttons:
-            label = getattr(button, "text", "") or ""
-            url = getattr(getattr(button, "type", None), "url", "") or ""
-            if label == OLD_ADMIN_LABEL:
-                label = ADMIN_LABEL
-                changed = True
-            if url:
-                new_row.append({"text": label, "url": url})
-        if new_row:
-            rows.append(new_row)
-    if not changed:
-        return None
-    return {"inline_keyboard": rows}
+def _flatten(keyboard: dict) -> list[tuple[str, str]]:
+    return [
+        (button["text"], button["url"])
+        for row in keyboard.get("inline_keyboard", [])
+        for button in row
+    ]
 
 
 async def main() -> None:
@@ -82,6 +70,9 @@ async def main() -> None:
     )
     await telethon.connect()
 
+    admin_keyboard = make_post_keyboard(cfg.admin_username)
+    admin_url = f"https://t.me/{cfg.admin_username.lstrip('@')}"
+
     async with httpx.AsyncClient(
         timeout=30.0,
         follow_redirects=True,
@@ -89,7 +80,7 @@ async def main() -> None:
     ) as client:
         try:
             entity = await telethon.get_entity(f"@{cfg.channel_username}")
-            messages = [m async for m in telethon.iter_messages(entity, limit=200)]
+            messages = [m async for m in telethon.iter_messages(entity, limit=300)]
             nav_id = next(
                 (
                     m.id
@@ -101,29 +92,13 @@ async def main() -> None:
             updated = 0
             for message in reversed(messages):
                 text = message.message or ""
-                labels = {label for label, _ in _buttons(message)}
-
-                renamed = _renamed_keyboard(message)
-                if renamed is not None:
-                    await edit_message_reply_markup(
-                        client,
-                        cfg.bot_token,
-                        cfg.channel_id,
-                        message.id,
-                        renamed,
-                    )
-                    updated += 1
-                    print(f"Переименована кнопка в посте {message.id}")
-                    continue
-
-                if "Поделиться" in labels and ADMIN_LABEL in labels:
-                    continue
+                current = _buttons(message)
 
                 if "🧭 Навигация по каналу" in text:
                     keyboard = make_navigation_keyboard(
                         cfg.channel_username, cfg.admin_username
                     )
-                elif "📌 Правила канала" in text and ADMIN_LABEL not in labels:
+                elif "📌 Правила канала" in text:
                     row = []
                     if nav_id:
                         row.append(
@@ -132,40 +107,15 @@ async def main() -> None:
                                 "url": f"https://t.me/{cfg.channel_username}/{nav_id}",
                             }
                         )
-                    row.append(
-                        {
-                            "text": ADMIN_LABEL,
-                            "url": f"https://t.me/{cfg.admin_username}",
-                        }
-                    )
+                    row.append({"text": ADMIN_LABEL, "url": admin_url})
                     keyboard = {"inline_keyboard": [row]}
+                elif current or (text.startswith("#вакансия") or text.startswith("#резюме")):
+                    keyboard = admin_keyboard
                 else:
-                    vacancy_url = next(
-                        (
-                            url
-                            for label, url in _buttons(message)
-                            if label == "Открыть вакансию" and url
-                        ),
-                        "",
-                    )
-                    if not vacancy_url:
-                        continue
-                    lines = text.splitlines()
-                    title = lines[2].strip() if len(lines) > 2 else ""
-                    city = ""
-                    if lines and lines[0].startswith("#вакансия "):
-                        city = lines[0].split(maxsplit=1)[1].lstrip("#").replace(
-                            "_", " "
-                        )
-                    share_text = f"{title} — {city}" if title and city else title
-                    keyboard = make_post_keyboard(
-                        channel_username=cfg.channel_username,
-                        admin_username=cfg.admin_username,
-                        message_id=message.id,
-                        vacancy_url=vacancy_url,
-                        share_text=share_text,
-                    )
+                    continue
 
+                if _flatten(keyboard) == current:
+                    continue
                 await edit_message_reply_markup(
                     client,
                     cfg.bot_token,
@@ -174,7 +124,7 @@ async def main() -> None:
                     keyboard,
                 )
                 updated += 1
-                print(f"Обновлены кнопки поста {message.id}")
+                print(f"Обновлены кнопки поста {message.id}: {[t for t, _ in _flatten(keyboard)][:3]}")
             print(f"Готово: обновлено постов — {updated}")
         finally:
             await telethon.disconnect()
