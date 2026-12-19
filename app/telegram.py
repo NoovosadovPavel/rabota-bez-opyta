@@ -152,5 +152,35 @@ async def set_my_description(
     await _call(client, token, "setMyDescription", payload={"description": description})
 
 
+async def set_my_short_description(
+    client: httpx.AsyncClient, token: str, short_description: str
+) -> None:
+    await _call(
+        client,
+        token,
+        "setMyShortDescription",
+        payload={"short_description": short_description},
+    )
+
+
+async def edit_message_reply_markup(
+    client: httpx.AsyncClient,
+    token: str,
+    chat_id: str | int,
+    message_id: int,
+    reply_markup: dict,
+) -> None:
+    await _call(
+        client,
+        token,
+        "editMessageReplyMarkup",
+        payload={
+            "chat_id": chat_id,
+            "message_id": message_id,
+            "reply_markup": reply_markup,
+        },
+    )
+
+
 async def delete_webhook(client: httpx.AsyncClient, token: str) -> None:
     await _call(client, token, "deleteWebhook", payload={"drop_pending_updates": False})

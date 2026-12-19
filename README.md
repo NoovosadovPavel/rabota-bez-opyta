@@ -45,6 +45,18 @@ Telegram-канал **@rabota_bez_opyta_by** и бот **@rabotabezopyta_news_bo
 Город в теге нормализуется: пробелы и дефисы заменяются на `_`
 (например, `Старые Дороги` → `#Старые_Дороги`).
 
+## Кнопки и навигация
+
+- Под каждым постом: «Открыть вакансию» (у автовакансий), «Поделиться» (ссылка
+  на конкретный пост) и «Написать админу».
+- В канале закреплена навигация с кнопками городов и поиском по тегам
+  `#вакансия` / `#резюме`.
+- Правила и описание канала, описание и команды бота обновляются скриптами
+  `scripts/update_descriptions.py` и `scripts/post_navigation.py`.
+- Уже опубликованные посты можно дозаполнить кнопками через
+  `scripts/refresh_post_buttons.py` (идемпотентно). Для скриптов с Telethon
+  нужен локальный `userbot.session` в `TG_SECRETS_DIR` и пакет `telethon`.
+
 ## Правила и размещение
 
 Правила опубликованы и закреплены в канале. Пользователи не могут писать в канал
@@ -63,8 +75,12 @@ TG_SECRETS_DIR=~/.config/opencode/tg-autolenta2 python -m app.run --dry-run
 # один реальный цикл (до 2 вакансий)
 TG_SECRETS_DIR=~/.config/opencode/tg-autolenta2 python -m app.run --once
 
-# опубликовать и закрепить правила
+# опубликовать и закрепить правила / навигацию
 TG_SECRETS_DIR=~/.config/opencode/tg-autolenta2 python scripts/post_rules.py
+TG_SECRETS_DIR=~/.config/opencode/tg-autolenta2 python scripts/post_navigation.py
+
+# обновить описания канала и бота
+TG_SECRETS_DIR=~/.config/opencode/tg-autolenta2 python scripts/update_descriptions.py
 ```
 
 Секреты лежат в `~/.config/opencode/tg-autolenta2/.env` (шаблон — `.env.example`).

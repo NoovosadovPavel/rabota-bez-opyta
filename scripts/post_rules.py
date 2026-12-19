@@ -15,6 +15,11 @@ import httpx
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.config import load_config  # noqa: E402
+from app.descriptions import (  # noqa: E402
+    BOT_COMMANDS,
+    BOT_DESCRIPTION,
+    BOT_SHORT_DESCRIPTION,
+)
 from app.rules import RULES_TEXT  # noqa: E402
 from app.sources import USER_AGENT  # noqa: E402
 from app.telegram import (  # noqa: E402
@@ -22,6 +27,7 @@ from app.telegram import (  # noqa: E402
     send_message,
     set_my_commands,
     set_my_description,
+    set_my_short_description,
 )
 
 
@@ -43,19 +49,11 @@ async def main() -> None:
         await pin_chat_message(
             client, cfg.bot_token, cfg.channel_id, message_id
         )
-        await set_my_description(
-            client,
-            cfg.bot_token,
-            "Бот канала «Работа без опыта | Вакансии и резюме». "
-            f"Размещение вакансий и резюме — через администратора @{cfg.admin_username}.",
+        await set_my_description(client, cfg.bot_token, BOT_DESCRIPTION)
+        await set_my_short_description(
+            client, cfg.bot_token, BOT_SHORT_DESCRIPTION
         )
-        await set_my_commands(
-            client,
-            cfg.bot_token,
-            [
-                {"command": "start", "description": "Правила и помощь"},
-            ],
-        )
+        await set_my_commands(client, cfg.bot_token, BOT_COMMANDS)
     print(f"Правила опубликованы и закреплены: https://t.me/{cfg.channel_username}/{message_id}")
 
 
