@@ -52,7 +52,7 @@ def make_navigation_keyboard(channel_username: str, admin_username: str) -> dict
     rows.append(
         [
             {
-                "text": "Написать админу",
+                "text": "Разместить объявление",
                 "url": f"https://t.me/{admin_username.lstrip('@')}",
             }
         ]
@@ -73,6 +73,6 @@ def make_navigation_post(admin_username: str) -> str:
         "Нажмите нужный город на кнопках ниже. Для остальных городов "
         "используйте поиск по хештегу, например #Старые_Дороги.\n\n"
         "<b>Разместить вакансию или резюме</b>\n"
-        f"Напишите администратору: @{admin}\n"
+        f"Нажмите «Разместить объявление» или напишите администратору: @{admin}\n"
         "Правила канала закреплены в шапке."
     )

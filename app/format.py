@@ -90,7 +90,7 @@ def make_post_keyboard(
                 ),
             },
             {
-                "text": "Написать админу",
+                "text": "Разместить объявление",
                 "url": f"https://t.me/{admin_username.lstrip('@')}",
             },
         ]
